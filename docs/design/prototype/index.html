@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ITSMOps Improvement Tracker - Prototype</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" aria-label="Main navigation">
+      <div class="brand"><b>ITSMOps Tracker</b><span>Interactive prototype (SDD v1.1)</span></div>
+      <nav class="nav" id="nav">
+        <a href="#/dashboard" data-route="dashboard"><span class="ico">&#9638;</span>Dashboard</a>
+        <a href="#/activities" data-route="activities"><span class="ico">&#9776;</span>Activity Tracker</a>
+        <a href="#/automation" data-route="automation"><span class="ico">&#9881;</span>Automation Tracker</a>
+        <a href="#/adoption" data-route="adoption"><span class="ico">&#9678;</span>Adoption Tracker</a>
+        <a href="#/issues" data-route="issues"><span class="ico">&#9873;</span>Issues &amp; Follow-up</a>
+        <a href="#/workload" data-route="workload"><span class="ico">&#9201;</span>Workload Analytics</a>
+        <a href="#/reports" data-route="reports"><span class="ico">&#9783;</span>Reports</a>
+        <a href="#/import" data-route="import"><span class="ico">&#8645;</span>Import &amp; Audit</a>
+      </nav>
+      <div class="side-foot">
+        <button type="button" id="btn-decisions">Open decisions &amp; assumptions</button>
+        <button type="button" id="btn-reset">Reset prototype data</button>
+        <span>Admin (prototype session)<br>Prototype clock: <b id="asof"></b></span>
+      </div>
+    </aside>
+    <div class="main">
+      <div class="banner" role="note">
+        <b>ILLUSTRATIVE MOCK DATA.</b>
+        <span>Generated to reproduce the SDD v1.1 Source Figures (snapshot 4 Dec 2026). Not live data. Changes live in this browser tab only and are lost on reload.</span>
+      </div>
+      <main class="page" id="view" tabindex="-1"></main>
+    </div>
+  </div>
+  <div id="toasts" aria-live="polite"></div>
+  <dialog id="dlg"></dialog>
+  <script src="assets/app.js"></script>
+</body>
+</html>
