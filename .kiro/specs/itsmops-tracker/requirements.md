@@ -13,7 +13,7 @@ This spec workspace is seeded from the SDD. It is not permission to alter the bu
 6. Issues and follow-up
 7. Workload analytics
 8. Weekly/monthly reports and immutable snapshots
-9. Export and audit trail
+9. Export and 
 10. Security, backup/recovery, performance, and deployment readiness
 
 ## Mandatory invariants

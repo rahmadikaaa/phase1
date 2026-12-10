@@ -2,7 +2,7 @@
 
 Internal operations tracker for monitoring the existing IT improvement and automation inventory. The system focuses on operational tracking after assessment: build progress, sharing/deployment, adoption, issues and follow-up, workload impact, and weekly/monthly reporting.
 
-> **Current repository status:** documentation and Kiro agent-harness foundation. This repository is not yet the completed application. Follow the approved SDD and implementation gates before building or deploying.
+> **Current repository status:** working MVP application (backend and frontend) on top of the documentation and Kiro agent-harness foundation. No authentication yet, and hosting/SSO remain open decisions. Do not deploy without Admin approval.
 
 ## Product scope
 
@@ -17,7 +17,7 @@ This is a tracking system, not an assessment platform or automation execution to
 
 ## Baseline reference
 
-Source snapshot: **4 December 2026** (\`raw_eod.xlsx\` and its Knowledge document). These are source figures, not live application metrics.
+Source snapshot: **4 December 2026** (`raw_eod.xlsx` and its Knowledge document). These are source figures, not live application metrics.
 
 | Indicator | Source figure |
 |---|---:|
@@ -29,7 +29,7 @@ Source snapshot: **4 December 2026** (\`raw_eod.xlsx\` and its Knowledge documen
 | Build status Done | 667 |
 | Adoption among the 667 Done activities | 434 Fully, 23 Partial, 210 Not Yet Triggered |
 
-Use \`New Improvement Category Fixed\` as the authoritative final classification. The 434/23/210 adoption split applies only to the 667 Done activities. Do not treat missing workload as zero or estimated savings as validated actual savings.
+Use `New Improvement Category Fixed` as the authoritative final classification. The 434/23/210 adoption split applies only to the 667 Done activities. Do not treat missing workload as zero or estimated savings as validated actual savings.
 
 ## Operating model
 
@@ -42,16 +42,19 @@ Use \`New Improvement Category Fixed\` as the authoritative final classification
 
 | Path | Purpose |
 |---|---|
-| \`docs/SDD.md\` | SDD v1.0 baseline |
-| \`docs/SDD_v1.1.md\` | Revised SDD draft; not approved and not a replacement for v1.0 |
-| \`docs/Knowledge - raw_eod ITSMops Improvement (1).md\` | Source Knowledge notes |
-| \`docs/decisions/\` | Architecture decision records |
-| \`docs/reviews/\` | SDD reviews and preflight reports |
-| \`docs/implementation/\` | Harness and local setup guidance |
-| \`.kiro/steering/\` | Project-wide engineering and business rules |
-| \`.kiro/agents/\` | Specialist agent profiles |
-| \`.kiro/specs/itsmops-tracker/\` | Kiro requirements/spec workspace |
-| \`AGENTS.md\` | Repository guidance for coding agents |
+| `docs/SDD.md` | SDD v1.0 baseline |
+| `docs/SDD_v1.1.md` | Revised SDD draft; not approved and not a replacement for v1.0 |
+| `docs/Knowledge - raw_eod ITSMops Improvement (1).md` | Source Knowledge notes |
+| `docs/decisions/` | Architecture decision records |
+| `docs/reviews/` | SDD reviews and preflight reports |
+| `docs/implementation/` | Harness and local setup guidance |
+| `.kiro/steering/` | Project-wide engineering and business rules |
+| `.kiro/agents/` | Specialist agent profiles |
+| `.kiro/specs/itsmops-tracker/` | Kiro requirements/spec workspace |
+| `AGENTS.md` | Repository guidance for coding agents |
+| `backend/` | FastAPI app, Alembic migrations, tests |
+| `frontend/` | React + TypeScript UI (Vite) |
+| `docker-compose.yml` | PostgreSQL + backend + frontend stack |
 
 ## Proposed technology stack
 
@@ -62,13 +65,42 @@ Use \`New Improvement Category Fixed\` as the authoritative final classification
 
 Hosting and authentication/SSO remain open decisions. Do not silently select them during implementation.
 
+## Running the application
+Docker (PostgreSQL), UI at http://localhost:8080:
+```
+set POSTGRES_PASSWORD=<choose one>
+docker compose up --build
+```
+Local (SQLite, no Docker):
+```
+cd backend
+python -m venv .venv
+.venv\Scripts\pip install -r requirements.txt
+.venv\Scripts\python -m uvicorn app.main:app --port 8000
+cd frontend
+npm install
+npm run dev
+```
+UI at http://localhost:5173 (proxies `/api` to port 8000). Open **Settings & Data Import**, upload the raw_eod `.xlsx`, review the validation report, then confirm. Without the real workbook: `cd backend && python -m tests.make_workbook demo.xlsx`.
+
+Tests:
+```
+cd backend && .venv\Scripts\python -m pytest -q
+cd frontend && npm run build
+```
+
+## Implementation notes
+- The API never writes `assessment_baselines` or `source_rows`. Tracking lives in `automation_records`, `adoption_records` and issues. Each change writes `audit_logs`, and status changes also write `status_histories`.
+- The monthly report reads immutable `monitoring_snapshots`. Create one per month in Reports.
+- Runtime assumptions: `docs/decisions/ADR-001-mvp-runtime-assumptions.md`. "Not Yet Triggered" label: `docs/decisions/ADR-002-not-yet-triggered-label.md`.
+
 ## Getting started with the Kiro harness
 
 1. Open the repository in Kiro IDE.
-2. Read \`AGENTS.md\`, \`docs/SDD.md\`, and the files in \`.kiro/steering/\`.
+2. Read `AGENTS.md`, `docs/SDD.md`, and the files in `.kiro/steering/`.
 3. Review the current SDD draft and its open decisions before treating it as implementation-ready.
-4. Use the \`orchestrator\` agent to coordinate specialist work.
-5. Follow \`docs/implementation/PHASE-0-HARNESS-BOOTSTRAP.md\`.
+4. Use the `orchestrator` agent to coordinate specialist work.
+5. Follow `docs/implementation/PHASE-0-HARNESS-BOOTSTRAP.md`.
 6. Do not begin application implementation until the harness smoke test passes and the TDD outline is reviewed.
 
 ## Safety and implementation rules

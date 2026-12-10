@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ops Automation Impact Overview</title>
+<style>
+  :root {
+    --blue: #1d4ed8; --blue-d: #1e3a8a; --blue-l: #60a5fa; --blue-xl: #dbeafe;
+    --green: #16a34a; --green-l: #4ade80; --yellow: #facc15; --yellow-bg: #fffbeb;
+    --purple: #8b5cf6; --purple-l: #a78bfa; --ink: #0f172a; --mute: #64748b; --line: #e2e8f0; --bg: #f1f5f9;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 13px/1.35 "Segoe UI", system-ui, sans-serif; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 14px; display: grid; gap: 10px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  h1 { margin: 0; font-size: 22px; color: var(--blue-d); }
+  h2 { margin: 0 0 8px; font-size: 14px; color: var(--blue-d); }
+  .sub { color: var(--mute); font-size: 12px; }
+  .head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .asof { background: var(--blue-xl); color: var(--blue-d); border-radius: 999px; padding: 4px 12px; font-size: 12px; }
+
+  /* 1. Overall impact */
+  .hero { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .hero .big { border-radius: 10px; padding: 14px 18px; color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .hero .impact { background: linear-gradient(135deg, var(--blue-d), var(--blue)); }
+  .hero .reduction { background: linear-gradient(135deg, #166534, var(--green)); }
+  .hero .lbl { font-size: 13px; opacity: .9; }
+  .hero .num { font-size: 40px; font-weight: 700; line-height: 1.1; }
+  .hero .num small { font-size: 18px; font-weight: 600; }
+  .ring { width: 78px; height: 78px; border-radius: 50%; flex: none;
+    background: conic-gradient(#4ade80 0 83.12%, rgba(255,255,255,.25) 83.12% 100%); display: grid; place-items: center; }
+  .ring::after { content: ""; width: 52px; height: 52px; border-radius: 50%; background: var(--blue-d); }
+
+  /* 2. KPI strip */
+  .kpis { display: grid; grid-template-columns: repeat(7, 1fr); padding: 0; overflow: hidden; }
+  .kpi { padding: 10px 12px; border-right: 1px solid var(--line); }
+  .kpi:last-child { border-right: 0; }
+  .kpi b { display: block; font-size: 22px; line-height: 1.2; }
+  .kpi b small { font-size: 12px; font-weight: 600; }
+  .kpi span { color: var(--mute); font-size: 11.5px; }
+  .kpi.nt { background: var(--yellow-bg); } .kpi.nt b { color: #b45309; }
+  .kpi.ok b { color: var(--green); }
+
+  /* 3. Breakdown */
+  .two { display: grid; grid-template-columns: 1.7fr 1fr; gap: 10px; align-items: stretch; }
+  table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  th { color: var(--mute); font-weight: 600; text-align: right; padding: 2px 5px; font-size: 10.5px; line-height: 1.2; }
+  td:first-child { white-space: nowrap; }
+  td { padding: 2px 5px; text-align: right; line-height: 1.25; border-top: 1px solid var(--line); }
+  th:first-child, td:first-child { text-align: left; }
+  td.nt, th.nt { background: var(--yellow-bg); }
+  .tag { display: inline-block; min-width: 26px; text-align: center; border-radius: 999px; font-size: 10px; font-weight: 700; padding: 1px 6px; margin-left: 6px; }
+  .mc { background: #fecaca; color: #991b1b; } .bc { background: #fde68a; color: #92400e; }
+  .bi { background: #bfdbfe; color: #1e40af; } .bs { background: #ddd6fe; color: #5b21b6; }
+  .red { display: flex; align-items: center; gap: 6px; justify-content: flex-end; }
+  .red i { display: block; width: 56px; height: 5px; background: var(--blue-xl); border-radius: 4px; overflow: hidden; }
+  .red i s { display: block; height: 100%; background: var(--blue); }
+  tr.total td { background: var(--blue-xl); font-weight: 700; border-top: 0; color: var(--blue-d); }
+  .cat { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .donut { width: 104px; height: 104px; border-radius: 50%; flex: none; display: grid; place-items: center;
+    background: conic-gradient(var(--blue) 0 66.3%, var(--blue-l) 66.3% 84%, var(--purple-l) 84% 99.4%, var(--green-l) 99.4% 100%); }
+  .donut div { width: 64px; height: 64px; border-radius: 50%; background: #fff; display: grid; place-content: center; text-align: center; font-size: 8.5px; line-height: 1.1; color: var(--mute); }
+  .donut b { font-size: 17px; color: var(--ink); }
+  .legend { display: grid; gap: 3px; font-size: 11.5px; }
+  .legend div { display: grid; grid-template-columns: 12px 1fr auto auto; gap: 8px; align-items: center; }
+  .legend i { width: 12px; height: 12px; border-radius: 3px; }
+  .legend b { text-align: right; }
+  .legend span { color: var(--mute); min-width: 48px; text-align: right; }
+
+  /* 4. Status & event */
+  .stat { display: grid; grid-template-columns: 1fr 1.3fr; gap: 10px; }
+  .bar { display: flex; height: 28px; border-radius: 6px; overflow: hidden; font-weight: 700; font-size: 12.5px; }
+  .bar div { display: grid; place-items: center; white-space: nowrap; }
+  .key { display: flex; gap: 16px; margin-top: 6px; font-size: 11.5px; color: var(--mute); flex-wrap: wrap; }
+  .key i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  .evrow { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  .evrow .bar { flex: 1 1 280px; }
+  .note { font-size: 11.5px; max-width: 230px; }
+  .note b { display: block; }
+
+  /* 5. Workload chart */
+  .chart { display: grid; grid-template-columns: 44px 1fr; gap: 4px; height: 152px; }
+  .yax { display: flex; flex-direction: column-reverse; justify-content: space-between; font-size: 9.5px; color: var(--mute); text-align: right; padding-bottom: 24px; padding-top: 16px; line-height: 1; }
+  .plot { display: grid; grid-template-columns: repeat(4, 1fr); border-left: 1px solid var(--line); }
+  .grp { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-width: 0; }
+  .pair { height: 128px; padding-top: 16px; width: 100%; display: flex; align-items: flex-end; justify-content: center; gap: 4px; border-bottom: 1px solid var(--line); position: relative; }
+  .col { width: 34%; max-width: 70px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; }
+  .col u { display: block; width: 100%; min-height: 2px; text-decoration: none; }
+  .col em { font-style: normal; font-size: 10px; font-weight: 600; margin-bottom: 1px; }
+  .before u { background: var(--blue-l); } .after u { background: var(--blue-d); }
+  .badge { position: absolute; top: 0; left: 50%; transform: translateX(-50%); background: #dcfce7; color: #15803d; border: 1px solid #86efac; border-radius: 4px; padding: 0 5px; font-size: 10px; line-height: 1.3; font-weight: 700; white-space: nowrap; }
+  .gname { font-size: 10.5px; font-weight: 600; text-align: center; padding-top: 2px; height: 24px; line-height: 1.2; }
+
+  /* 6. Focus */
+  ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+  li { display: flex; gap: 8px; align-items: center; background: #f8fafc; border-radius: 6px; padding: 3px 8px; font-size: 12px; line-height: 1.3; }
+  li span { flex: none; width: 18px; height: 18px; border-radius: 50%; background: var(--blue); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 11px; }
+  ol { gap: 4px; }
+  .card.tight { padding: 8px 12px; } .card.tight h2 { margin-bottom: 5px; font-size: 13px; }
+
+  @media (max-width: 1100px) { .kpis { grid-template-columns: repeat(4, 1fr); } .kpi { border-bottom: 1px solid var(--line); } .two, .stat { grid-template-columns: 1fr; } }
+  @media (max-width: 720px) { .hero { grid-template-columns: 1fr; } .kpis { grid-template-columns: repeat(2, 1fr); } .hero .num { font-size: 32px; } .card { overflow-x: auto; } .chart { min-width: 520px; } table { min-width: 560px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div>
+      <h1>Ops Automation Impact Overview</h1>
+      <div class="sub">Automation Progress, Workload Reduction, and Remaining Gaps by Priority &amp; Ops Category</div>
+    </div>
+    <div class="asof">As of 7 Dec 2026</div>
+  </div>
+
+  <!-- 1. Overall Impact -->
+  <section class="hero" aria-label="Overall Impact">
+    <div class="big impact">
+      <div><div class="lbl">Overall Automation Impact</div><div class="num">83.12%</div><div class="lbl">Total Workload Reduction</div></div>
+      <div class="ring" role="img" aria-label="83.12%"></div>
+    </div>
+    <div class="big reduction">
+      <div><div class="lbl">Total Workload Reduced</div><div class="num">31,109 <small>min</small></div><div class="lbl">(83.12%)</div></div>
+    </div>
+  </section>
+
+  <!-- 2. Automation KPI -->
+  <section class="card kpis" aria-label="Automation KPI">
+    <div class="kpi"><b>667</b><span>Total Activity Automated</span></div>
+    <div class="kpi"><b>457</b><span>Total Activity Triggered</span></div>
+    <div class="kpi nt"><b>210</b><span>Activity Not Triggered<br>(31.5% of automated)</span></div>
+    <div class="kpi"><b>3,376</b><span>Total Event Basis (After Automation)</span></div>
+    <div class="kpi"><b>37,425 <small>min</small></b><span>Total Workload Basis (Before Automation)</span></div>
+    <div class="kpi"><b>6,316 <small>min</small></b><span>Total Workload Current (After Automation)</span></div>
+    <div class="kpi ok"><b>31,109 <small>min</small></b><span>Total Workload Reduced (83.12%)</span></div>
+  </section>
+
+  <!-- 3. Performance Breakdown -->
+  <section class="two" aria-label="Performance Breakdown">
+    <div class="card tight">
+      <h2>Automation Impact by Priority</h2>
+      <table>
+        <thead><tr><th>Priority</th><th>Activity Automated</th><th>Activity Triggered</th><th class="nt">Activity Not Triggered</th><th>Event (After)</th><th>Workload Basis (Before, min)</th><th>Workload Current (After, min)</th><th>Reduction</th></tr></thead>
+        <tbody>
+          <tr><td>Mission Critical <span class="tag mc">MC</span></td><td>204</td><td>100</td><td class="nt">104</td><td>2,142</td><td>20,345</td><td>6,014.5</td><td><div class="red"><b>70.44%</b><i><s style="width:70.44%"></s></i></div></td></tr>
+          <tr><td>Business Critical <span class="tag bc">BC</span></td><td>284</td><td>252</td><td class="nt">32</td><td>712</td><td>8,245</td><td>110</td><td><div class="red"><b>98.67%</b><i><s style="width:98.67%"></s></i></div></td></tr>
+          <tr><td>Business Important <span class="tag bi">BI</span></td><td>141</td><td>72</td><td class="nt">69</td><td>431</td><td>7,650</td><td>1.5</td><td><div class="red"><b>99.98%</b><i><s style="width:99.98%"></s></i></div></td></tr>
+          <tr><td>Business Support &amp; No Priority <span class="tag bs">BS</span></td><td>38</td><td>33</td><td class="nt">5</td><td>91</td><td>1,185</td><td>190</td><td><div class="red"><b>83.97%</b><i><s style="width:83.97%"></s></i></div></td></tr>
+          <tr class="total"><td>Grand Total</td><td>667</td><td>457</td><td>210</td><td>3,376</td><td>37,425</td><td>6,316</td><td>83.12%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card tight">
+      <h2>Automation by Ops Category (Activity Automated)</h2>
+      <div class="cat">
+        <div class="donut" role="img" aria-label="667 Activities Automated"><div><b>667</b>Activities<br>Automated</div></div>
+        <div class="legend">
+          <div><i style="background:var(--blue)"></i>Alert &amp; Incident<b>442</b><span>(66.3%)</span></div>
+          <div><i style="background:var(--blue-l)"></i>Service Request &amp; Complaint Handling<b>118</b><span>(17.7%)</span></div>
+          <div><i style="background:var(--purple-l)"></i>Daily Activity<b>103</b><span>(15.4%)</span></div>
+          <div><i style="background:var(--green-l)"></i>Change<b>4</b><span>(0.6%)</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Automation Status & Event Result -->
+  <section class="card stat" aria-label="Automation Status and Event Result">
+    <div>
+      <h2>Automation Status (Activity)</h2>
+      <div class="bar"><div style="flex:457;background:var(--blue);color:#fff">457 (68.5%)</div><div style="flex:210;background:var(--yellow);color:#422006">210 (31.5%)</div></div>
+      <div class="key"><span><i style="background:var(--blue)"></i>Triggered</span><span><i style="background:var(--yellow)"></i>Not Triggered</span></div>
+    </div>
+    <div>
+      <h2>Event Result (After Automation)</h2>
+      <div class="evrow">
+        <div style="flex:1 1 280px">
+          <div class="bar"><div style="flex:2412;background:var(--green-l);color:#14532d">2,412 (71.4%)</div><div style="flex:740;background:var(--purple);color:#fff">740 (21.9%)</div></div>
+          <div class="key"><span><i style="background:var(--green-l)"></i>Fully Automated (Event)</span><span><i style="background:var(--purple-l)"></i>Partial Triggered (Event)</span></div>
+        </div>
+        <div class="note"><b>Partial Triggered</b>740 event masih partial, dengan workload manual <b style="display:inline">6,316</b> menit.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Workload Impact -->
+  <section class="card tight" aria-label="Workload Impact">
+    <h2>Workload Before vs After Automation by Priority</h2>
+    <div class="key" style="margin:-2px 0 3px;font-size:10.5px"><span><i style="background:var(--blue-l)"></i>Workload Basis (Before)</span><span><i style="background:var(--blue-d)"></i>Workload Current (After)</span></div>
+    <div class="chart">
+      <div class="yax"><span>0</span><span>5,000</span><span>10,000</span><span>15,000</span><span>20,000</span><span>25,000</span></div>
+      <div class="plot">
+        <div class="grp"><div class="pair"><span class="badge">↓ 70.44%</span>
+          <div class="col before"><em>20,345</em><u style="height:81.4%"></u></div><div class="col after"><em>6,014.5</em><u style="height:24.06%"></u></div></div><div class="gname">Mission Critical</div></div>
+        <div class="grp"><div class="pair"><span class="badge">↓ 98.67%</span>
+          <div class="col before"><em>8,245</em><u style="height:32.98%"></u></div><div class="col after"><em>110</em><u style="height:.44%"></u></div></div><div class="gname">Business Critical</div></div>
+        <div class="grp"><div class="pair"><span class="badge">↓ 99.98%</span>
+          <div class="col before"><em>7,650</em><u style="height:30.6%"></u></div><div class="col after"><em>1.5</em><u style="height:.01%"></u></div></div><div class="gname">Business Important</div></div>
+        <div class="grp"><div class="pair"><span class="badge">↓ 83.97%</span>
+          <div class="col before"><em>1,185</em><u style="height:4.74%"></u></div><div class="col after"><em>190</em><u style="height:.76%"></u></div></div><div class="gname">Business Support &amp; No Priority</div></div>
+      </div>
+    </div>
+    <div class="sub" style="margin-top:0;font-size:10.5px">Workload (minutes)</div>
+  </section>
+
+  <!-- 6. Focus & Next Action -->
+  <section class="card tight" aria-label="Focus and Next Action">
+    <h2>Focus &amp; Next Action</h2>
+    <ol>
+      <li><span>1</span><div>Activate <b>210</b> activities (31.5%) that are not triggered to increase automation impact.</div></li>
+      <li><span>2</span><div>Analyze <b>740</b> partial triggered events with <b>6,316</b> minutes manual workload to identify blockers and automation opportunities.</div></li>
+      <li><span>3</span><div>Focus improvement on <b>Service Request &amp; Complaint Handling</b>, as the main source of remaining manual workload.</div></li>
+    </ol>
+  </section>
+</div>
+</body>
+</html>
